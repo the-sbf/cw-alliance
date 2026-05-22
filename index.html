@@ -51,9 +51,9 @@ body{min-height:100vh;background:var(--bg);color:var(--light);font-family:'Sourc
 .card strong{color:var(--white);font-weight:600;}
 
 /* Pull quote */
-.pq{text-align:center;padding:1.5rem 1rem;margin:1rem 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
-.pq-text{font-family:'DM Serif Display',Georgia,serif;font-size:clamp(1.5rem,4.5vw,2rem);color:var(--white);line-height:1.3;font-style:italic;}
-.pq-sub{font-size:.85rem;color:var(--dim);margin-top:.5rem;}
+.pq{text-align:center;padding:2rem 1rem;margin:1rem 0;min-height:60vh;display:flex;flex-direction:column;justify-content:center;border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.pq-text{font-family:'DM Serif Display',Georgia,serif;font-size:clamp(2rem,6vw,3rem);color:var(--white);line-height:1.3;font-style:italic;}
+.pq-sub{font-size:1.1rem;color:var(--mid);margin-top:.8rem;line-height:1.6;}
 
 /* Compare */
 .cmp{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--border);margin:1rem 0;overflow:hidden;}
@@ -189,11 +189,9 @@ var SEQ=[
   {type:'content',label:'THE MARRIAGE OF CONVENIENCE',body:'<p>During World War II, the USA and USSR were thrown together by a shared enemy: <strong>Nazi Germany</strong>. But their alliance masked deep tensions. The USA was a capitalist democracy built on individual freedom and free markets. The USSR was a communist one-party state built on collective ownership and central planning.</p><p>They cooperated because they had to — not because they wanted to. Historians call this a <strong>"marriage of convenience"</strong>: an alliance of necessity, not of shared values. As long as Hitler was the common threat, they could paper over their differences. The question was always: <strong>what happens when the enemy is gone?</strong></p>',terms:[{t:'marriage of convenience',d:'An alliance based on practical necessity, not shared beliefs. The USA and USSR needed each other against Hitler but disagreed on almost everything else.'}]},
   // 3: Challenge — marriage of convenience
   {type:'mcq',badge:'understand',time:20,question:'Why is "marriage of convenience" a useful phrase for historians describing the wartime alliance?',options:['It suggests the alliance was romantic and based on mutual admiration between the leaders','It captures that the alliance was based on shared necessity rather than shared values — implying it was always likely to collapse once the common enemy was defeated','It means the alliance was arranged by other countries and neither the USA nor USSR wanted it','It suggests both countries changed their political systems to make the alliance work'],correct:1,feedback:'The phrase tells you the ending before you get there. A marriage of convenience <strong>survives only as long as the convenience does</strong>. Once Germany was defeated, the shared necessity disappeared — and the underlying incompatibility became the dominant force.',tip:'When the exam uses a phrase like "marriage of convenience," it\'s testing whether you understand the <em>implication</em> — that the alliance was fragile and temporary by nature.'},
-  // 4: Content — capitalism vs communism
-  {type:'content',label:'THE IDEOLOGICAL DIVIDE',body:'<p>The divide between capitalism and communism was not just about economics. It was about <strong>fundamentally different visions of how human society should be organised</strong>.</p><p>Capitalists believed that <strong>individual freedom</strong> — the right to own property, start a business, vote for your leaders — was the foundation of a good society. Inequality was an acceptable trade-off for freedom.</p><p>Communists believed that <strong>collective equality</strong> — state ownership of the economy, central planning to eliminate exploitation — was the foundation. Individual freedom was less important than the wellbeing of the whole.</p><p>Each side believed the other\'s system was not just different, but <strong>actively dangerous to humanity\'s future</strong>.</p>'},
-  // 5: Compare panel + poll
-  {type:'compare'},
-  // 6: Challenge — ideology
+  // 4: Content — capitalism vs communism (deeper, no repeat compare panel)
+  {type:'content',label:'THE IDEOLOGICAL DIVIDE',body:'<p>The divide between capitalism and communism was not just about economics. It was about <strong>fundamentally different visions of how human society should be organised</strong>.</p><p>Capitalists believed that <strong>individual freedom</strong> — the right to own property, start a business, vote for your leaders — was the foundation of a good society. Inequality was an acceptable trade-off for freedom.</p><p>Communists believed that <strong>collective equality</strong> — state ownership of the economy, central planning to eliminate exploitation — was the foundation. Individual freedom was less important than the wellbeing of the whole.</p><p>Each side believed the other\'s system was not just different, but <strong>actively dangerous to humanity\'s future</strong>. This wasn\'t a polite disagreement. Each superpower genuinely believed the other\'s ideology would destroy civilisation if it spread.</p>',terms:[{t:'capitalism',d:'An economic system based on private ownership, free markets, and competition. Individuals own property and businesses. The government plays a limited role.'},{t:'communism',d:'An economic and political system where the state owns the means of production and controls the economy. The goal is to eliminate class inequality.'},{t:'free market',d:'An economy where prices are set by supply and demand, not by government control.'},{t:'planned economy',d:'An economy where the government decides what to produce, how much, and at what price.'}]},
+  // 5: Challenge — ideology (perspective-taking)
   {type:'mcq',badge:'understand',time:20,question:'A communist would argue that capitalism is dangerous because...',options:['It gives too much power to the government and restricts individual freedom','It allows the wealthy to exploit workers and creates inequality that benefits a small elite at everyone else\'s expense','It makes the economy too efficient and grows too quickly','It forces everyone to earn the same amount regardless of how hard they work'],correct:1,feedback:'This is about seeing through the other side\'s eyes. A communist looks at capitalism and sees <strong>exploitation built into the system</strong> — owners profiting from workers\' labour while keeping wages low. Understanding <em>why</em> each side saw the other as dangerous is essential for analysing Cold War sources.',tip:'The exam may ask you to explain perspectives you disagree with. You need to explain them accurately and fairly — not just describe your own view.'},
   // 7: Yalta timeline
   {type:'yalta'},
@@ -271,7 +269,7 @@ function rRecall(){
     {term:'proxy war',defs:['A conflict where superpowers back opposing sides','A system of central economic planning','The threat of nuclear retaliation','An alliance based on necessity'],correct:0},
     {term:'MAD',defs:['The alliance between the USA and USSR','Mutually Assured Destruction — both sides can destroy each other','A type of Cold War propaganda','The division of Germany into zones'],correct:1},
     {term:'capitalism',defs:['State ownership and central planning','A one-party political system','Private ownership, free markets, individual rights','Military alliances between countries'],correct:2},
-    {term:'apartheid',defs:['The Soviet system of government','A type of nuclear weapon','South Africa\'s system of racial segregation and white minority rule','The division of Berlin into zones'],correct:2}
+    {term:'containment',defs:['A strategy of direct military attack against communist countries','The policy of stopping communism from spreading further without trying to roll it back','An agreement between the USA and USSR to share nuclear technology','The division of Germany into occupation zones'],correct:1}
   ];
   var h=dots()+'<div class="recall">';
   h+='<div class="sec-label">RECALL · FROM PART 1</div>';
@@ -295,14 +293,16 @@ function rRecall(){
       if(ok)correct++;
       h+='<div class="recall-item"><div class="recall-term">'+item.term+'</div><div class="recall-select" style="padding:.5rem .6rem;font-size:.88rem;border:1px solid '+(ok?'var(--green)':'var(--red)')+';background:'+(ok?'var(--green-bg)':'var(--red-bg)')+';">'+item.defs[item.correct]+'</div><div class="recall-result '+(ok?'ok':'nope')+'">'+(ok?'✓':'✗')+'</div></div>';
     });
-    h+='<div style="margin-top:.8rem;font-size:.95rem;color:var(--light);">'+correct+'/'+items.length+' correct. '+(correct>=3?'Good recall from Part 1.':'Review Part 1 if these terms aren\'t sticking.')+'</div>';
+    h+='<div style="margin-top:.8rem;font-size:1rem;color:var(--light);">'+correct+'/'+items.length+' correct. '+(correct>=3?'Solid recall.':'Review Part 1 if these aren\'t sticking.')+'</div>';
+    h+='</div>';
+    h+='<div class="card"><div class="sec-label">QUICK RECAP FROM PART 1</div><p style="font-size:1rem;margin-bottom:.5rem;"><strong>Proxy war</strong> — A conflict where superpowers back opposing sides rather than fighting each other directly.</p><p style="font-size:1rem;margin-bottom:.5rem;"><strong>MAD</strong> — Mutually Assured Destruction. Both sides can destroy each other, so neither attacks.</p><p style="font-size:1rem;margin-bottom:.5rem;"><strong>Capitalism</strong> — Private ownership, free markets, individual rights.</p><p style="font-size:1rem;"><strong>Containment</strong> — Stop communism spreading without trying to roll it back.</p></div>';
   }
   h+='</div>'+nav(recallDone);
   app.innerHTML=h;
 }
 function submitRecall(){
   recallDone=true;
-  var items=[{correct:0},{correct:1},{correct:2},{correct:2}];
+  var items=[{correct:0},{correct:1},{correct:2},{correct:1}];
   var correct=0;items.forEach(function(item,i){if(answers['recall_'+i]===item.correct)correct++;});
   addXP(correct*5);
   if(correct>=3){streak++;if(streak>bestStreak)bestStreak=streak;}else{streak=0;}
