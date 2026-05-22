@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Wire — The Alliance | Grade 11 History</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Source+Sans+3:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+:root{
+  --bg:#0A1628;--card:#101E34;--border:#1C2E4A;--border2:#284060;
+  --dim:#5A7090;--mid:#8098B8;--light:#B0C4E0;--bright:#D0DCF0;--white:#F0F4FA;
+  --red:#E05050;--red-bg:rgba(224,80,80,.08);
+  --green:#40C878;--green-bg:rgba(64,200,120,.08);
+  --blue:#5090E0;--blue-bg:rgba(80,144,224,.08);
+  --amber:#E8B030;--amber-bg:rgba(232,176,48,.08);
+  --acc:#E8B030;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{min-height:100vh;background:var(--bg);color:var(--light);font-family:'Source Sans 3',sans-serif;line-height:1.7;overflow-x:hidden;}
+.c{max-width:640px;margin:0 auto;padding:1rem;}
+.mono{font-family:'JetBrains Mono',monospace;}
+.serif{font-family:'DM Serif Display',Georgia,serif;}
+
+/* HUD */
+.hud{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(10,22,40,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:.5rem 1rem;}
+.hud-inner{max-width:640px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;}
+.hud-rank{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);}
+.hud-xp-wrap{width:100px;height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-left:.6rem;}
+.hud-xp-bar{height:100%;background:var(--acc);border-radius:2px;transition:width .5s ease;}
+.hud-right{display:flex;align-items:center;gap:.8rem;}
+.hud-streak{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--dim);}
+.hud-streak.hot{color:var(--amber);}.hud-streak.fire{color:var(--red);}
+.hud-xp{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--dim);}
+.xp-pop{position:fixed;top:40%;left:50%;transform:translate(-50%,0);font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:600;color:var(--green);pointer-events:none;z-index:200;animation:xpUp 1s ease-out forwards;}
+@keyframes xpUp{0%{opacity:1;transform:translate(-50%,0) scale(.8);}60%{opacity:1;transform:translate(-50%,-30px) scale(1.1);}100%{opacity:0;transform:translate(-50%,-50px) scale(.9);}}
+.lvl-up{position:fixed;inset:0;background:rgba(10,22,40,.95);display:flex;align-items:center;justify-content:center;z-index:300;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+/* Progress */
+.prog{display:flex;gap:.3rem;margin-bottom:1rem;padding-top:2rem;}
+.prog-dot{flex:1;height:3px;background:var(--border);border-radius:2px;}
+.prog-dot.done{background:var(--green);}.prog-dot.active{background:var(--acc);}.prog-dot.up{background:var(--border);}
+
+/* Section label */
+.sec-label{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.25em;text-transform:uppercase;color:var(--dim);margin-bottom:.6rem;}
+
+/* Content card */
+.card{background:var(--card);border:1px solid var(--border);padding:1.3rem 1.4rem;margin-bottom:1rem;}
+.card p{font-size:1.1rem;line-height:1.8;color:var(--light);}
+.card p+p{margin-top:.7rem;}
+.card strong{color:var(--white);font-weight:600;}
+
+/* Pull quote */
+.pq{text-align:center;padding:1.5rem 1rem;margin:1rem 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.pq-text{font-family:'DM Serif Display',Georgia,serif;font-size:clamp(1.5rem,4.5vw,2rem);color:var(--white);line-height:1.3;font-style:italic;}
+.pq-sub{font-size:.85rem;color:var(--dim);margin-top:.5rem;}
+
+/* Compare */
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--border);margin:1rem 0;overflow:hidden;}
+.cmp-col{padding:1.1rem;background:var(--card);}
+.cmp-col:first-child{border-right:1px solid var(--border);}
+.cmp-flag{font-family:'JetBrains Mono',monospace;font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:.4rem;}
+.cmp-col:first-child .cmp-flag{color:var(--blue);}
+.cmp-col:last-child .cmp-flag{color:var(--red);}
+.cmp-h{font-family:'DM Serif Display',Georgia,serif;font-size:1.1rem;color:var(--white);margin-bottom:.4rem;}
+.cmp-col p{font-size:.88rem;line-height:1.5;color:var(--mid);margin-bottom:.15rem;}
+@media(max-width:420px){.cmp{grid-template-columns:1fr;}.cmp-col:first-child{border-right:none;border-bottom:1px solid var(--border);}}
+
+/* Timeline */
+.tl{display:flex;gap:1rem;margin:1rem 0;}
+.tl-date{flex-shrink:0;width:75px;text-align:right;padding-top:.2rem;}
+.tl-month{font-family:'JetBrains Mono',monospace;font-size:.55rem;letter-spacing:.15em;text-transform:uppercase;color:var(--acc);}
+.tl-year{font-family:'DM Serif Display',Georgia,serif;font-size:1.5rem;color:var(--acc);line-height:1;}
+.tl-line{flex-shrink:0;width:2px;background:linear-gradient(180deg,var(--acc),var(--border));min-height:60px;margin-top:.4rem;}
+.tl-body{flex:1;background:var(--card);border:1px solid var(--border);padding:1.1rem 1.2rem;}
+.tl-title{font-family:'DM Serif Display',Georgia,serif;font-size:1.1rem;color:var(--white);margin-bottom:.3rem;}
+.tl-body p{font-size:1rem;line-height:1.8;color:var(--light);}
+.tl-body p+p{margin-top:.5rem;}
+.tl-body strong{color:var(--white);}
+@media(max-width:500px){.tl{flex-direction:column;gap:.3rem;}.tl-date{width:auto;text-align:left;display:flex;gap:.5rem;align-items:baseline;}.tl-line{display:none;}}
+
+/* Terms */
+.terms-label{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;color:var(--mid);margin-top:1rem;margin-bottom:.4rem;}
+.terms-wrap{display:flex;flex-wrap:wrap;gap:.4rem;}
+.term-tag{background:var(--card);border:1px solid var(--border);padding:.35rem .6rem;font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--acc);cursor:pointer;transition:all .2s;}
+.term-tag:hover{border-color:var(--acc);background:var(--amber-bg);}
+.term-tag::after{content:' ⓘ';font-size:.6rem;opacity:.5;}
+.term-def{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--acc);padding:.8rem 1rem;margin-top:.5rem;font-size:.95rem;line-height:1.7;color:var(--light);display:none;}
+.term-def.vis{display:block;animation:tIn .3s ease;}
+.term-def strong{color:var(--white);}
+@keyframes tIn{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:translateY(0);}}
+
+/* Recall match */
+.recall{background:var(--card);border:1px solid var(--border);padding:1.3rem;margin-bottom:1rem;}
+.recall-q{font-family:'DM Serif Display',Georgia,serif;font-size:1.1rem;color:var(--white);margin-bottom:1rem;}
+.recall-item{display:flex;align-items:stretch;gap:.5rem;margin-bottom:.5rem;}
+.recall-term{flex-shrink:0;width:110px;background:var(--bg);border:1px solid var(--border);padding:.5rem .6rem;font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--acc);display:flex;align-items:center;}
+.recall-select{flex:1;}
+.recall-select select{width:100%;padding:.6rem .5rem;background:var(--card);border:1px solid var(--border);color:var(--light);font-family:'Source Sans 3',sans-serif;font-size:.88rem;appearance:auto;cursor:pointer;}
+.recall-result{display:flex;align-items:center;gap:.3rem;font-family:'JetBrains Mono',monospace;font-size:.65rem;margin-left:.3rem;flex-shrink:0;}
+.recall-result.ok{color:var(--green);}.recall-result.nope{color:var(--red);}
+
+/* Guess */
+.guess{background:var(--card);border:1px solid var(--border);padding:1.3rem;margin:1rem 0;}
+.guess-label{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);margin-bottom:.6rem;}
+.guess-q{font-family:'DM Serif Display',Georgia,serif;font-size:1.1rem;color:var(--white);line-height:1.5;margin-bottom:.8rem;}
+.guess-opts{display:grid;grid-template-columns:repeat(2,1fr);gap:.4rem;}
+.guess-ob{background:var(--bg);border:1px solid var(--border);color:var(--mid);padding:.7rem;text-align:center;cursor:pointer;transition:all .2s;font-size:.95rem;}
+.guess-ob:hover:not(.lk){border-color:var(--acc);color:var(--white);background:var(--amber-bg);}
+.guess-ob.sel{border-color:var(--acc);background:var(--amber-bg);color:var(--white);}
+.guess-ob.lk{cursor:default;}.guess-ob.right{border-color:var(--green);background:var(--green-bg);color:var(--white);}.guess-ob.dim{opacity:.4;}
+.guess-reveal{margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--border);}
+.guess-big{font-family:'DM Serif Display',Georgia,serif;font-size:clamp(2.5rem,8vw,4rem);color:var(--red);line-height:1;margin-bottom:.4rem;}
+.guess-reveal p{font-size:1rem;line-height:1.8;color:var(--light);}
+
+/* Poll */
+.poll-tag{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);margin-bottom:.6rem;}
+.poll-q{font-family:'DM Serif Display',Georgia,serif;font-size:1.1rem;color:var(--white);line-height:1.5;margin-bottom:.8rem;}
+.poll-ob{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--border);color:var(--mid);padding:.7rem .9rem;margin-bottom:.4rem;font-size:.95rem;line-height:1.5;cursor:pointer;transition:all .2s;}
+.poll-ob:hover:not(.lk){border-color:var(--acc);color:var(--white);}
+.poll-ob.sel{border-color:var(--acc);background:var(--amber-bg);color:var(--white);}
+.poll-ob.lk{cursor:default;opacity:.8;}.poll-ob.lk.sel{border-color:var(--acc);background:var(--amber-bg);}
+.poll-fb{background:var(--bg);border:1px solid var(--border);border-left:3px solid var(--acc);padding:.9rem 1rem;margin-top:.7rem;font-size:.95rem;line-height:1.7;color:var(--light);}
+.poll-fb strong{color:var(--white);}
+
+/* MCQ */
+.mcq{background:var(--card);border:1px solid var(--border);padding:1.3rem;}
+.mcq-badge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.55rem;letter-spacing:.15em;text-transform:uppercase;padding:.2rem .5rem;margin-bottom:.6rem;}
+.mcq-badge.understand{background:var(--green-bg);color:var(--green);}
+.mcq-badge.apply{background:var(--amber-bg);color:var(--amber);}
+.mcq-badge.analyse{background:rgba(120,80,168,.08);color:#7850A8;}
+.mcq-q{font-family:'DM Serif Display',Georgia,serif;font-size:1.05rem;color:var(--white);line-height:1.5;margin-bottom:.8rem;}
+.mcq-timer{display:flex;align-items:center;gap:.5rem;margin-bottom:.8rem;}
+.mcq-timer-bg{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
+.mcq-timer-bar{height:100%;border-radius:3px;transition:width .25s linear;}
+.mcq-timer-bar.ok{background:var(--green);}.mcq-timer-bar.warn{background:var(--amber);}.mcq-timer-bar.crit{background:var(--red);animation:tfl .4s ease infinite;}
+@keyframes tfl{50%{opacity:.4;}}
+.mcq-timer-num{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--mid);min-width:2rem;text-align:right;}
+.mcq-opt{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--border);color:var(--light);padding:.7rem .9rem .7rem 2.4rem;margin-bottom:.35rem;font-size:.95rem;line-height:1.5;cursor:pointer;transition:all .2s;position:relative;}
+.mcq-opt::before{content:attr(data-l);position:absolute;left:.8rem;top:50%;transform:translateY(-50%);font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--dim);font-weight:600;}
+.mcq-opt:hover:not(.lk){border-color:var(--acc);color:var(--white);}
+.mcq-opt.sel{border-color:var(--acc);background:var(--amber-bg);color:var(--white);}
+.mcq-opt.cr{border-color:var(--green);background:var(--green-bg);color:var(--white);}
+.mcq-opt.cr::after{content:'✓';position:absolute;right:.8rem;top:50%;transform:translateY(-50%);color:var(--green);}
+.mcq-opt.wr{border-color:var(--red);background:var(--red-bg);color:var(--dim);text-decoration:line-through;}
+.mcq-opt.lk{cursor:default;}
+.mcq-fb{background:var(--bg);border:1px solid var(--border);border-left:3px solid var(--green);padding:.9rem 1rem;margin-top:.7rem;font-size:.92rem;line-height:1.7;color:var(--light);}
+.mcq-fb.wrong{border-left-color:var(--red);}
+.mcq-fb strong{color:var(--white);}
+.mcq-tip{margin-top:.5rem;padding-top:.5rem;border-top:1px solid var(--border);font-size:.82rem;color:var(--amber);font-style:italic;}
+.mcq-tip::before{content:'⚡ EXAM TIP: ';font-style:normal;font-weight:600;}
+.mcq-note{margin-top:.5rem;padding-top:.5rem;border-top:1px solid var(--border);font-size:.82rem;color:var(--blue);font-style:italic;}
+.mcq-note::before{content:'📋 ';font-style:normal;}
+
+/* Buttons */
+.btn-p{display:inline-block;background:var(--acc);color:var(--bg);border:none;padding:.7rem 1.5rem;font-family:'Source Sans 3',sans-serif;font-size:.95rem;font-weight:600;cursor:pointer;transition:all .2s;text-decoration:none;}
+.btn-p:hover{filter:brightness(1.1);transform:translateY(-1px);}.btn-p:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+.btn-s{display:inline-block;background:transparent;color:var(--dim);border:1px solid var(--border);padding:.6rem 1.2rem;font-family:'Source Sans 3',sans-serif;font-size:.85rem;cursor:pointer;transition:all .2s;}
+.btn-s:hover{color:var(--white);border-color:var(--mid);}
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:1rem;}
+
+/* End */
+.end-scores{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:1rem 0;}
+.end-sc{background:var(--card);border:1px solid var(--border);padding:.8rem .4rem;text-align:center;}
+.end-sc-num{font-family:'DM Serif Display',Georgia,serif;font-size:1.8rem;color:var(--white);}
+.end-sc-label{font-family:'JetBrains Mono',monospace;font-size:.5rem;letter-spacing:.15em;text-transform:uppercase;color:var(--dim);margin-top:.2rem;}
+
+@media(max-width:500px){.c{padding:.7rem;}.recall-item{flex-direction:column;gap:.3rem;}.recall-term{width:100%;}}
+</style>
+</head>
+<body>
+<div id="hud-el"></div>
+<div class="c" id="app"></div>
+<script>
+var LVLS=[{name:'RECRUIT',xp:0},{name:'ANALYST',xp:40},{name:'AGENT',xp:100},{name:'OPERATIVE',xp:180},{name:'DIRECTOR',xp:280}];
+var params=new URLSearchParams(window.location.search);
+var xp=parseInt(params.get('xp'))||0,streak=parseInt(params.get('streak'))||0,bestStreak=Math.max(streak,parseInt(params.get('best'))||0),lvl=parseInt(params.get('lvl'))||0,lvlShown=lvl;
+var app=document.getElementById('app'),hudEl=document.getElementById('hud-el');
+
+// === SEQUENCE ===
+var SEQ=[
+  // 0: INTRO
+  {type:'intro'},
+  // 1: RECALL from Part 1
+  {type:'recall'},
+  // 1: Pull quote
+  {type:'pq',text:'They were allies.',sub:'The USA and USSR fought on the same side in World War II. Then they turned on each other.'},
+  // 2: Content — marriage of convenience (deeper)
+  {type:'content',label:'THE MARRIAGE OF CONVENIENCE',body:'<p>During World War II, the USA and USSR were thrown together by a shared enemy: <strong>Nazi Germany</strong>. But their alliance masked deep tensions. The USA was a capitalist democracy built on individual freedom and free markets. The USSR was a communist one-party state built on collective ownership and central planning.</p><p>They cooperated because they had to — not because they wanted to. Historians call this a <strong>"marriage of convenience"</strong>: an alliance of necessity, not of shared values. As long as Hitler was the common threat, they could paper over their differences. The question was always: <strong>what happens when the enemy is gone?</strong></p>',terms:[{t:'marriage of convenience',d:'An alliance based on practical necessity, not shared beliefs. The USA and USSR needed each other against Hitler but disagreed on almost everything else.'}]},
+  // 3: Challenge — marriage of convenience
+  {type:'mcq',badge:'understand',time:20,question:'Why is "marriage of convenience" a useful phrase for historians describing the wartime alliance?',options:['It suggests the alliance was romantic and based on mutual admiration between the leaders','It captures that the alliance was based on shared necessity rather than shared values — implying it was always likely to collapse once the common enemy was defeated','It means the alliance was arranged by other countries and neither the USA nor USSR wanted it','It suggests both countries changed their political systems to make the alliance work'],correct:1,feedback:'The phrase tells you the ending before you get there. A marriage of convenience <strong>survives only as long as the convenience does</strong>. Once Germany was defeated, the shared necessity disappeared — and the underlying incompatibility became the dominant force.',tip:'When the exam uses a phrase like "marriage of convenience," it\'s testing whether you understand the <em>implication</em> — that the alliance was fragile and temporary by nature.'},
+  // 4: Content — capitalism vs communism
+  {type:'content',label:'THE IDEOLOGICAL DIVIDE',body:'<p>The divide between capitalism and communism was not just about economics. It was about <strong>fundamentally different visions of how human society should be organised</strong>.</p><p>Capitalists believed that <strong>individual freedom</strong> — the right to own property, start a business, vote for your leaders — was the foundation of a good society. Inequality was an acceptable trade-off for freedom.</p><p>Communists believed that <strong>collective equality</strong> — state ownership of the economy, central planning to eliminate exploitation — was the foundation. Individual freedom was less important than the wellbeing of the whole.</p><p>Each side believed the other\'s system was not just different, but <strong>actively dangerous to humanity\'s future</strong>.</p>'},
+  // 5: Compare panel + poll
+  {type:'compare'},
+  // 6: Challenge — ideology
+  {type:'mcq',badge:'understand',time:20,question:'A communist would argue that capitalism is dangerous because...',options:['It gives too much power to the government and restricts individual freedom','It allows the wealthy to exploit workers and creates inequality that benefits a small elite at everyone else\'s expense','It makes the economy too efficient and grows too quickly','It forces everyone to earn the same amount regardless of how hard they work'],correct:1,feedback:'This is about seeing through the other side\'s eyes. A communist looks at capitalism and sees <strong>exploitation built into the system</strong> — owners profiting from workers\' labour while keeping wages low. Understanding <em>why</em> each side saw the other as dangerous is essential for analysing Cold War sources.',tip:'The exam may ask you to explain perspectives you disagree with. You need to explain them accurately and fairly — not just describe your own view.'},
+  // 7: Yalta timeline
+  {type:'yalta'},
+  // 8: Challenge — Yalta
+  {type:'mcq',badge:'apply',time:20,question:'At Yalta, the Big Three agreed on free elections in Eastern Europe. Why does this agreement matter for understanding the Cold War?',options:['It doesn\'t matter — the elections were held as planned and everyone was satisfied','It became a central source of conflict because Stalin broke this promise by installing communist governments — the West saw this as betrayal, fuelling the breakdown of trust','It was Churchill\'s idea and both Roosevelt and Stalin opposed it','Free elections were only agreed for Western Europe, not Eastern Europe'],correct:1,feedback:'The Yalta election promise is one of the most important details in Cold War origins. <strong>Stalin agreed to it, then broke it.</strong> This single broken promise became the foundation of Western arguments that the USSR couldn\'t be trusted — and a key piece of evidence for the orthodox interpretation.',note:'Know the Yalta agreements cold: four zones for Germany, four zones for Berlin, free elections in Eastern Europe, UN, war crime trials, reparations committee.'},
+  // 9: The 20 million guess
+  {type:'guess'},
+  // 10: Perspective poll
+  {type:'poll'},
+  // 11: Summary + end
+  {type:'end'}
+];
+
+var pos=0,answers={},pollDone=false,pollSel=null,guessDone=false,guessSel=null,recallDone=false,timer=null;
+var totalScreens=SEQ.length;
+
+function render(){
+  clearInterval(timer);
+  window.scrollTo({top:0,behavior:'auto'});
+  var d=SEQ[pos];
+  if(!d){pos=SEQ.length-1;d=SEQ[pos];}
+  var rMap={intro:rIntro,recall:rRecall,pq:rPQ,content:rContent,mcq:rMCQ,compare:rCompare,yalta:rYalta,guess:rGuess,poll:rPoll,end:rEnd};
+  (rMap[d.type]||function(){})();
+  renderHUD();
+}
+
+// === HUD ===
+function renderHUD(){
+  var lv=LVLS[lvl],nxt=LVLS[lvl+1];
+  var pct=nxt?Math.min(100,((xp-lv.xp)/(nxt.xp-lv.xp))*100):100;
+  var sk=streak,skCl=sk>=5?'fire':sk>=3?'hot':'';
+  var skTxt=sk>=3?'🔥'.repeat(Math.min(sk,5))+' '+sk:sk>0?'🔥 '+sk:'';
+  hudEl.innerHTML='<div class="hud"><div class="hud-inner"><div style="display:flex;align-items:center;"><span class="hud-rank">'+lv.name+'</span><div class="hud-xp-wrap"><div class="hud-xp-bar" style="width:'+pct+'%"></div></div></div><div class="hud-right">'+(skTxt?'<span class="hud-streak '+skCl+'">'+skTxt+'</span>':'')+' <span class="hud-xp">'+xp+' XP</span></div></div></div>';
+}
+function addXP(n){xp+=n;var nl=0;for(var i=LVLS.length-1;i>=0;i--){if(xp>=LVLS[i].xp){nl=i;break;}}if(nl>lvl)lvl=nl;var el=document.createElement('div');el.className='xp-pop';el.textContent='+'+n+' XP';document.body.appendChild(el);setTimeout(function(){el.remove();},1100);if(lvl>lvlShown){lvlShown=lvl;var lv=LVLS[lvl];var o=document.createElement('div');o.className='lvl-up';o.innerHTML='<div style="text-align:center;"><div style="font-family:\'JetBrains Mono\',monospace;font-size:.6rem;letter-spacing:.3em;color:var(--dim);">CLEARANCE UPGRADED</div><div style="font-family:\'DM Serif Display\',Georgia,serif;font-size:2.5rem;color:var(--acc);margin:.3rem 0;">'+lv.name+'</div><button class="btn-p" onclick="this.closest(\'.lvl-up\').remove()">Continue</button></div>';document.body.appendChild(o);}renderHUD();}
+
+function dots(){
+  var h='<div class="prog">';
+  for(var i=0;i<totalScreens-1;i++){h+='<div class="prog-dot '+(i<pos?'done':i===pos?'active':'up')+'"></div>';}
+  return h+'</div>';
+}
+
+function nav(canContinue){
+  var h='<div class="nav-row">';
+  h+=pos>0?'<button class="btn-s" onclick="pos--;render();">← Back</button>':'<span></span>';
+  h+='<button class="btn-p" onclick="pos++;render();" '+(canContinue?'':'disabled')+'>Continue →</button>';
+  return h+'</div>';
+}
+
+function toggleTerm(id){var el=document.getElementById(id);if(!el)return;var p=el.parentNode;if(p){p.querySelectorAll('.term-def.vis').forEach(function(e){if(e!==el)e.classList.remove('vis');});}el.classList.toggle('vis');}
+
+function renderTerms(terms,prefix){
+  var h='<div class="terms-label">👇 Tap any term for its definition</div><div class="terms-wrap">';
+  terms.forEach(function(t,i){h+='<span class="term-tag" onclick="toggleTerm(\''+prefix+'_'+i+'\')">'+t.t+'</span>';});
+  h+='</div>';
+  terms.forEach(function(t,i){h+='<div class="term-def" id="'+prefix+'_'+i+'"><strong>'+t.t+':</strong> '+t.d+'</div>';});
+  return h;
+}
+
+// === INTRO ===
+function rIntro(){
+  app.innerHTML=
+    '<div style="min-height:85vh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:2rem 0;">'+
+    '<div style="font-family:\'JetBrains Mono\',monospace;font-size:.7rem;letter-spacing:.4em;text-transform:uppercase;color:var(--acc);margin-bottom:1.5rem;">THE WIRE · PART 2 OF 5</div>'+
+    '<div style="font-family:\'DM Serif Display\',Georgia,serif;font-size:clamp(2.8rem,8vw,4rem);color:var(--white);line-height:1.1;margin-bottom:1.2rem;">The Alliance</div>'+
+    '<div style="font-size:1.15rem;color:var(--mid);max-width:480px;margin:0 auto;line-height:1.8;">February 1945. The war is almost over. Three leaders sit down to divide the world between them. They smile for the cameras. Behind the handshakes, two of them are already planning for a future where the other is the enemy.</div>'+
+    '<div style="margin-top:2.5rem;"><button class="btn-p" onclick="pos++;render();" style="padding:1rem 3rem;font-size:1.1rem;">Enter the briefing →</button></div>'+
+    '<div style="margin-top:1.2rem;font-family:\'JetBrains Mono\',monospace;font-size:.7rem;color:var(--dim);">First: a quick check on what you remember from Part 1.</div>'+
+    '</div>';
+}
+
+// === RECALL ===
+function rRecall(){
+  var items=[
+    {term:'proxy war',defs:['A conflict where superpowers back opposing sides','A system of central economic planning','The threat of nuclear retaliation','An alliance based on necessity'],correct:0},
+    {term:'MAD',defs:['The alliance between the USA and USSR','Mutually Assured Destruction — both sides can destroy each other','A type of Cold War propaganda','The division of Germany into zones'],correct:1},
+    {term:'capitalism',defs:['State ownership and central planning','A one-party political system','Private ownership, free markets, individual rights','Military alliances between countries'],correct:2},
+    {term:'apartheid',defs:['The Soviet system of government','A type of nuclear weapon','South Africa\'s system of racial segregation and white minority rule','The division of Berlin into zones'],correct:2}
+  ];
+  var h=dots()+'<div class="recall">';
+  h+='<div class="sec-label">RECALL · FROM PART 1</div>';
+  h+='<div class="recall-q">Match each term to its correct definition.</div>';
+
+  if(!recallDone){
+    items.forEach(function(item,i){
+      var picked=answers['recall_'+i];
+      h+='<div class="recall-item"><div class="recall-term">'+item.term+'</div><div class="recall-select"><select onchange="answers[\'recall_'+i+'\']=parseInt(this.value);render();">';
+      h+='<option value="-1" '+(picked===undefined?' selected':'')+'>Select...</option>';
+      item.defs.forEach(function(d,j){h+='<option value="'+j+'" '+(picked===j?' selected':'')+'>'+d+'</option>';});
+      h+='</select></div></div>';
+    });
+    var allPicked=items.every(function(_,i){return answers['recall_'+i]!==undefined&&answers['recall_'+i]!==-1;});
+    h+='<div style="margin-top:.8rem;"><button class="btn-p" onclick="submitRecall()" '+(allPicked?'':'disabled')+'>Check answers</button></div>';
+  } else {
+    var correct=0;
+    items.forEach(function(item,i){
+      var picked=answers['recall_'+i];
+      var ok=picked===item.correct;
+      if(ok)correct++;
+      h+='<div class="recall-item"><div class="recall-term">'+item.term+'</div><div class="recall-select" style="padding:.5rem .6rem;font-size:.88rem;border:1px solid '+(ok?'var(--green)':'var(--red)')+';background:'+(ok?'var(--green-bg)':'var(--red-bg)')+';">'+item.defs[item.correct]+'</div><div class="recall-result '+(ok?'ok':'nope')+'">'+(ok?'✓':'✗')+'</div></div>';
+    });
+    h+='<div style="margin-top:.8rem;font-size:.95rem;color:var(--light);">'+correct+'/'+items.length+' correct. '+(correct>=3?'Good recall from Part 1.':'Review Part 1 if these terms aren\'t sticking.')+'</div>';
+  }
+  h+='</div>'+nav(recallDone);
+  app.innerHTML=h;
+}
+function submitRecall(){
+  recallDone=true;
+  var items=[{correct:0},{correct:1},{correct:2},{correct:2}];
+  var correct=0;items.forEach(function(item,i){if(answers['recall_'+i]===item.correct)correct++;});
+  addXP(correct*5);
+  if(correct>=3){streak++;if(streak>bestStreak)bestStreak=streak;}else{streak=0;}
+  render();
+}
+
+// === PULL QUOTE ===
+function rPQ(){
+  var d=SEQ[pos];
+  app.innerHTML=dots()+'<div class="pq"><div class="pq-text">'+d.text+'</div><div class="pq-sub">'+d.sub+'</div></div>'+nav(true);
+}
+
+// === CONTENT ===
+function rContent(){
+  var d=SEQ[pos];
+  var h=dots()+'<div class="sec-label">'+d.label+'</div><div class="card">'+d.body+'</div>';
+  if(d.terms)h+=renderTerms(d.terms,'t'+pos);
+  h+=nav(true);
+  app.innerHTML=h;
+}
+
+// === COMPARE ===
+function rCompare(){
+  var h=dots();
+  h+='<div class="cmp"><div class="cmp-col"><div class="cmp-flag">USA · CAPITALISM</div><div class="cmp-h">Freedom</div><p>→ Private ownership of property</p><p>→ Free market economy</p><p>→ Multi-party democracy</p><p>→ Individual rights emphasised</p><p>→ Wealth inequality accepted as natural</p></div>';
+  h+='<div class="cmp-col"><div class="cmp-flag">USSR · COMMUNISM</div><div class="cmp-h">Equality</div><p>→ State ownership of production</p><p>→ Centrally planned economy</p><p>→ One-party state</p><p>→ Collective rights emphasised</p><p>→ Wealth inequality seen as exploitation</p></div></div>';
+  h+=renderTerms([{t:'capitalism',d:'An economic system based on private ownership, free markets, and competition. The government plays a limited role.'},{t:'communism',d:'An economic and political system where the state owns the means of production. The goal is to eliminate class inequality.'},{t:'free market',d:'An economy where prices are set by supply and demand, not by government control.'},{t:'planned economy',d:'An economy where the government decides what to produce, how much, and at what price.'}],'cmp');
+  h+=nav(true);
+  app.innerHTML=h;
+}
+
+// === YALTA ===
+function rYalta(){
+  var h=dots();
+  h+='<div class="tl"><div class="tl-date"><div class="tl-month">FEBRUARY</div><div class="tl-year">1945</div></div><div class="tl-line"></div><div class="tl-body"><div class="tl-title">The Yalta Conference</div>';
+  h+='<p>The <strong>"Big Three"</strong> — Roosevelt (USA), Churchill (Britain), and Stalin (USSR) — met at Yalta in Crimea as Germany\'s defeat looked certain. Despite deep ideological differences, the atmosphere was cooperative.</p>';
+  h+='<p>Roosevelt and Stalin had a surprisingly workable relationship. Roosevelt understood the USSR had lost <strong>20 million people</strong> and supported Stalin\'s request for <strong>$10 billion in reparations</strong>. Churchill was more suspicious — in official photographs, Roosevelt always sits between them, physically separating Stalin and Churchill.</p>';
+  h+='</div></div>';
+  h+='<div class="card"><p style="font-size:.95rem;"><strong>Key agreements at Yalta:</strong></p><p style="font-size:.95rem;">→ Germany divided into four occupation zones (USA, Britain, France, USSR)<br>→ Berlin also divided into four zones<br>→ Free and fair elections in Eastern Europe<br>→ Nazi war criminals put on trial<br>→ The United Nations to be established<br>→ USSR to join the war against Japan<br>→ Reparations committee established</p></div>';
+  h+=renderTerms([{t:'Big Three',d:'Roosevelt (USA), Churchill (Britain), Stalin (USSR) — the three leaders of the wartime alliance who met at Tehran, Yalta, and Potsdam.'},{t:'reparations',d:'Payments demanded from a defeated country to compensate for war damage. Stalin wanted $10 billion from Germany — mostly to rebuild the destroyed Soviet infrastructure.'},{t:'occupation zones',d:'After WWII, Germany was divided into four zones, each controlled by one Allied power: USA, Britain, France, and the USSR. Berlin was divided the same way.'}],'yalta');
+  h+=nav(true);
+  app.innerHTML=h;
+}
+
+// === MCQ ===
+function rMCQ(){
+  var d=SEQ[pos],a=answers[pos];
+  var h=dots()+'<div class="mcq"><div class="mcq-badge '+d.badge+'">'+d.badge.toUpperCase()+(d.time?' · '+d.time+'S':'')+'</div>';
+  if(d.time&&!a)h+='<div class="mcq-timer"><div class="mcq-timer-bg"><div class="mcq-timer-bar ok" id="mBar" style="width:100%"></div></div><span class="mcq-timer-num" id="mNum">'+d.time+'s</span></div>';
+  h+='<div class="mcq-q">'+d.question+'</div>';
+  var LL=['A','B','C','D'];
+  if(!a){
+    d.options.forEach(function(o,i){
+      var sel=answers['tmp_'+pos]===i?' sel':'';
+      h+='<button class="mcq-opt'+sel+'" data-l="'+LL[i]+'" onclick="mcqSel('+i+')">'+o+'</button>';
+    });
+    h+='<div style="margin-top:.6rem;"><button class="btn-p" onclick="mcqSub()" '+(answers['tmp_'+pos]===undefined?'disabled':'')+'>Submit</button></div>';
+  } else {
+    d.options.forEach(function(o,i){
+      var cl='mcq-opt lk';if(i===d.correct)cl+=' cr';else if(a.sel===i&&!a.ok)cl+=' wr';
+      h+='<button class="'+cl+'" data-l="'+LL[i]+'">'+o+'</button>';
+    });
+    h+='<div class="mcq-fb'+(a.ok?'':' wrong')+'"><div style="font-family:\'JetBrains Mono\',monospace;font-size:.6rem;letter-spacing:.2em;color:'+(a.ok?'var(--green)':'var(--red)')+';margin-bottom:.3rem;">'+(a.timedOut?'⏱ TIME\'S UP':a.ok?'✓ CORRECT':'✗ INCORRECT')+'</div>'+d.feedback+'</div>';
+    if(d.tip)h+='<div class="mcq-tip">'+d.tip+'</div>';
+    if(d.note)h+='<div class="mcq-note">'+d.note+'</div>';
+  }
+  h+='</div>'+nav(!!a);
+  app.innerHTML=h;
+  if(d.time&&!a){var tl=d.time;timer=setInterval(function(){tl--;var b=document.getElementById('mBar'),n=document.getElementById('mNum');if(b&&n){var p=(tl/d.time)*100;b.style.width=p+'%';b.className='mcq-timer-bar'+(p<25?' crit':p<50?' warn':' ok');n.textContent=tl+'s';}if(tl<=0){clearInterval(timer);answers[pos]={sel:-1,ok:false,timedOut:true};streak=0;render();}},1000);}
+}
+function mcqSel(i){answers['tmp_'+pos]=i;render();}
+function mcqSub(){var sel=answers['tmp_'+pos];if(sel===undefined)return;clearInterval(timer);var d=SEQ[pos],ok=sel===d.correct;answers[pos]={sel:sel,ok:ok,timedOut:false};delete answers['tmp_'+pos];if(ok){streak++;if(streak>bestStreak)bestStreak=streak;addXP(15);}else{streak=0;}render();}
+
+// === GUESS ===
+function rGuess(){
+  var h=dots()+'<div class="guess"><div class="guess-label">INTEL TEST</div>';
+  h+='<div class="guess-q">How many people did the Soviet Union lose in World War II?</div>';
+  var opts=['About 1 million','About 5 million','About 20 million','About 50 million'];
+  if(!guessDone){
+    h+='<div class="guess-opts">';
+    opts.forEach(function(o,i){h+='<button class="guess-ob'+(guessSel===i?' sel':'')+'" onclick="guessSel='+i+';render();">'+o+'</button>';});
+    h+='</div><div style="margin-top:.6rem;"><button class="btn-p" onclick="guessSubmit()" '+(guessSel===null?'disabled':'')+'>Reveal →</button></div>';
+  } else {
+    h+='<div class="guess-opts">';
+    opts.forEach(function(o,i){var cl='guess-ob lk';if(i===2)cl+=' right';else cl+=' dim';h+='<button class="'+cl+'">'+o+'</button>';});
+    h+='</div>';
+    h+='<div class="guess-reveal"><div class="guess-big">20 million</div>';
+    h+='<p>Fifty times more than America\'s 400,000. <strong>One in every seven Soviet citizens was killed.</strong> The entire infrastructure of western Russia was destroyed — cities, railways, factories, farms.</p>';
+    h+='<p>When Stalin demanded reparations and a "buffer zone" of friendly states to prevent another invasion, <strong>this is what was behind it</strong> — not just ideology, but the memory of near-annihilation.</p>';
+    h+='</div>';
+  }
+  h+='</div>'+nav(guessDone);
+  app.innerHTML=h;
+}
+function guessSubmit(){guessDone=true;addXP(10);render();}
+
+// === POLL ===
+function rPoll(){
+  var h=dots()+'<div class="card"><div class="poll-tag">PERSPECTIVE CHECK</div>';
+  h+='<div class="poll-q">Knowing the USSR lost 20 million people — does that change how you see Stalin\'s demands at the peace conferences?</div>';
+  var opts=['Yes — his security demands make more sense now','No — losing people doesn\'t justify taking over other countries','It\'s complicated — the losses explain his fear, but not everything he did','I need to think about this more'];
+  if(!pollDone){
+    opts.forEach(function(o,i){h+='<button class="poll-ob'+(pollSel===i?' sel':'')+'" onclick="pollSel='+i+';render();">'+o+'</button>';});
+    h+='<div style="margin-top:.6rem;"><button class="btn-p" onclick="pollSubmit()" '+(pollSel===null?'disabled':'')+'>See what historians think →</button></div>';
+  } else {
+    opts.forEach(function(o,i){h+='<button class="poll-ob lk'+(pollSel===i?' sel':'')+'">'+o+'</button>';});
+    h+='<div class="poll-fb"><strong>Historians are divided on exactly this question.</strong> The <strong>post-revisionist</strong> view says the 20 million dead are essential context — Soviet behaviour was driven by security fears, not just ideology. The <strong>orthodox</strong> view says the losses don\'t justify imposing communism on unwilling countries. Both use evidence. Your instinct here reveals your interpretive framework — and knowing that is a History skill.</div>';
+  }
+  h+='</div>'+nav(pollDone);
+  app.innerHTML=h;
+}
+function pollSubmit(){pollDone=true;addXP(5);render();}
+
+// === END ===
+function rEnd(){
+  var correct=0,total=0;
+  SEQ.forEach(function(d,i){if(d.type==='mcq'&&answers[i]){total++;if(answers[i].ok)correct++;}});
+  var pct=total>0?Math.round(correct/total*100):0;
+  var lv=LVLS[lvl];
+  var h='<div style="text-align:center;padding-top:2rem;">';
+  h+='<div style="font-family:\'JetBrains Mono\',monospace;font-size:.55rem;letter-spacing:.3em;color:var(--dim);text-transform:uppercase;">Part 2 Complete</div>';
+  h+='<div style="font-family:\'DM Serif Display\',Georgia,serif;font-size:2rem;color:var(--white);margin:.3rem 0;">'+lv.name+'</div>';
+  h+='<div style="font-size:.8rem;color:var(--mid);">'+xp+' XP · Best streak: '+bestStreak+'🔥</div></div>';
+
+  h+='<div class="end-scores"><div class="end-sc"><div class="end-sc-num">'+correct+'<span style="font-size:1rem;color:var(--dim);">/'+total+'</span></div><div class="end-sc-label">Correct</div></div><div class="end-sc"><div class="end-sc-num">'+pct+'<span style="font-size:1rem;color:var(--dim);">%</span></div><div class="end-sc-label">Accuracy</div></div><div class="end-sc"><div class="end-sc-num" style="font-size:1.2rem;">'+(pct>=75?'Strong':pct>=50?'Building':'Developing')+'</div><div class="end-sc-label">Level</div></div></div>';
+
+  // Summary
+  h+='<div style="text-align:left;"><div class="sec-label">WHAT YOU NEED TO KNOW</div>';
+  h+='<div class="card"><p style="font-size:.95rem;"><strong>The wartime alliance</strong> was a "marriage of convenience" — necessary against Hitler, but built on incompatible ideologies.</p></div>';
+  h+='<div class="card"><p style="font-size:.95rem;"><strong>Capitalism vs communism:</strong> fundamentally different answers to who should own property, how the economy should work, and what kind of government people need.</p></div>';
+  h+='<div class="card"><p style="font-size:.95rem;"><strong>Yalta (Feb 1945):</strong> Germany and Berlin divided into four zones. Free elections promised. UN established. Reparations agreed. Roosevelt and Stalin cooperated — but cracks were forming.</p></div>';
+  h+='<div class="card"><p style="font-size:.95rem;"><strong>20 million Soviet dead</strong> — the context behind Stalin\'s demand for a buffer zone. Security fears, not just ideology.</p></div></div>';
+
+  h+='<div style="text-align:center;margin-top:1rem;">';
+  if(pct>=60){
+    h+='<button class="btn-p" onclick="showTeaser()" style="padding:.9rem 2.5rem;">Finish Part 2 →</button><br>';
+    h+='<button class="btn-s" onclick="restart()" style="margin-top:.8rem;">Try again for a better score</button>';
+  } else {
+    h+='<div style="background:var(--red-bg);border:1px solid rgba(184,56,48,.2);padding:1rem;margin-bottom:1rem;"><div style="font-family:\'JetBrains Mono\',monospace;font-size:.65rem;color:var(--red);margin-bottom:.3rem;">CLEARANCE DENIED</div><div style="font-size:.95rem;color:var(--light);">You need 60% to proceed. Review the content and try again.</div></div>';
+    h+='<button class="btn-p" onclick="restart()" style="padding:.9rem 2.5rem;">Retry Part 2 →</button>';
+  }
+  h+='</div>';
+  app.innerHTML=h;
+}
+
+function showTeaser(){
+  var o=document.createElement('div');
+  o.style.cssText='position:fixed;inset:0;background:rgba(6,14,26,.97);z-index:300;display:flex;align-items:center;justify-content:center;animation:fadeIn .4s ease;overflow-y:auto;';
+  o.innerHTML='<div style="max-width:500px;padding:2rem;text-align:center;"><div style="font-family:\'JetBrains Mono\',monospace;font-size:.55rem;letter-spacing:.3em;color:var(--red);text-transform:uppercase;margin-bottom:1rem;">COMING UP IN PART 3</div><div style="font-family:\'DM Serif Display\',Georgia,serif;font-size:clamp(1.5rem,5vw,2.2rem);color:var(--white);line-height:1.3;font-style:italic;margin-bottom:1rem;">Roosevelt died. The bomb was dropped.<br>And Stalin broke his promise.</div><div style="font-size:.95rem;color:var(--light);line-height:1.7;margin-bottom:1.5rem;">In Part 3, the alliance shatters. You\'ll analyse Churchill\'s Iron Curtain speech alongside Stalin\'s furious response — and learn why the same facts can tell opposite stories.</div><button class="btn-s" onclick="this.closest(\'div[style]\').remove();restart();" style="padding:.7rem 1.5rem;">Retry Part 2</button></div>';
+  document.body.appendChild(o);
+}
+
+function restart(){xp=parseInt(params.get('xp'))||0;streak=0;bestStreak=0;lvl=parseInt(params.get('lvl'))||0;lvlShown=lvl;pos=0;answers={};pollDone=false;pollSel=null;guessDone=false;guessSel=null;recallDone=false;render();}
+
+render();
+</script>
+</body>
+</html>
